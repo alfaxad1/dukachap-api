@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { confirmedPaymentUsable, hasActiveSubscription, subscriptionPathAllowed } from '../src/shared/subscription.ts';
+import { PLAN_PRICES } from '../src/shared/plans.ts';
+
+const now = Date.parse('2026-11-07T00:00:00Z');
+assert.equal(hasActiveSubscription({ activePlan: 'PRO', planExpiresAt: '2026-11-08T00:00:00Z' }, now), true);
+assert.equal(hasActiveSubscription({ activePlan: 'PRO', planExpiresAt: '2026-11-06T23:59:59Z' }, now), false);
+assert.equal(subscriptionPathAllowed('/products', 'GET'), false);
+assert.equal(subscriptionPathAllowed('/billing/stk', 'POST'), true);
+assert.equal(confirmedPaymentUsable({ status: 'PENDING', amount: 999 }, PLAN_PRICES.PRO), false);
+assert.equal(confirmedPaymentUsable({ status: 'SUCCESS', amount: 998 }, PLAN_PRICES.PRO), false);
+assert.equal(confirmedPaymentUsable({ status: 'SUCCESS', amount: 999 }, PLAN_PRICES.PRO), true);
+assert.equal(hasActiveSubscription({ activePlan: 'PRO', planExpiresAt: '2026-11-07T00:00:00Z' }, now), false);
+assert.equal(hasActiveSubscription({ activePlan: 'PRO', planExpiresAt: 'invalid' }, now), false);
+assert.equal(hasActiveSubscription({ activePlan: 'PRO', planExpiresAt: '2026-11-08T00:00:00Z', isSuspended: true }, now), false);
+assert.equal(confirmedPaymentUsable({ status: 'SUCCESS', amount: 999, businessId: 'already-claimed' }, PLAN_PRICES.PRO), false);
+assert.equal(confirmedPaymentUsable({ status: 'RESERVED', amount: 399 }, PLAN_PRICES.STARTER), true);
+assert.equal(confirmedPaymentUsable({ status: 'RESERVED', amount: 1998 }, PLAN_PRICES.MULTI_BRANCH), false);
+assert.equal(confirmedPaymentUsable({ status: 'RESERVED', amount: 1999 }, PLAN_PRICES.MULTI_BRANCH), true);
+assert.equal(subscriptionPathAllowed('/billing/payments/receipt', 'GET'), true);
+assert.equal(subscriptionPathAllowed('/billing/payments/receipt/assign', 'POST'), false);
+console.log('onboarding subscription tests passed');

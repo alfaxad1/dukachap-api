@@ -1,0 +1,734 @@
+{
+  "products": [
+    {
+      "id": "prod-001",
+      "name": "Unga Jogoo Maize Flour 2kg",
+      "category": "Unga & Grains",
+      "sku": "UNG-JOG-2KG",
+      "barcode": "616110123456",
+      "costPrice": 145,
+      "sellingPrice": 175,
+      "wholesalePrice": 168,
+      "stock": 44,
+      "minStockAlert": 10,
+      "unit": "packet",
+      "updatedAt": "2026-10-14T09:34:34.142Z"
+    },
+    {
+      "id": "prod-002",
+      "name": "Pembe Maize Meal 2kg",
+      "category": "Unga & Grains",
+      "sku": "UNG-PEM-2KG",
+      "barcode": "616110123457",
+      "costPrice": 140,
+      "sellingPrice": 170,
+      "wholesalePrice": 162,
+      "stock": 8,
+      "minStockAlert": 12,
+      "unit": "packet",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-003",
+      "name": "Fry-Mate Cooking Oil 1 Litre",
+      "category": "Cooking & Spices",
+      "sku": "OIL-FRY-1L",
+      "barcode": "616110223401",
+      "costPrice": 215,
+      "sellingPrice": 250,
+      "wholesalePrice": 240,
+      "stock": 24,
+      "minStockAlert": 6,
+      "unit": "bottle",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-004",
+      "name": "Rina Vegetable Oil 2 Litres",
+      "category": "Cooking & Spices",
+      "sku": "OIL-RIN-2L",
+      "barcode": "616110223402",
+      "costPrice": 410,
+      "sellingPrice": 480,
+      "wholesalePrice": 465,
+      "stock": 14,
+      "minStockAlert": 5,
+      "unit": "can",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-005",
+      "name": "Brookside Fresh Milk 500ml",
+      "category": "Dairy & Beverages",
+      "sku": "MLK-BRK-500",
+      "barcode": "616110334501",
+      "costPrice": 58,
+      "sellingPrice": 70,
+      "wholesalePrice": 65,
+      "stock": 32,
+      "minStockAlert": 10,
+      "unit": "pouch",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-006",
+      "name": "Tuzo Milk 500ml",
+      "category": "Dairy & Beverages",
+      "sku": "MLK-TUZ-500",
+      "barcode": "616110334502",
+      "costPrice": 57,
+      "sellingPrice": 68,
+      "wholesalePrice": 64,
+      "stock": 5,
+      "minStockAlert": 10,
+      "unit": "pouch",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-007",
+      "name": "Broadways White Bread 400g",
+      "category": "Bakery",
+      "sku": "BRD-BDW-400",
+      "barcode": "616110445601",
+      "costPrice": 58,
+      "sellingPrice": 65,
+      "stock": 20,
+      "minStockAlert": 8,
+      "unit": "loaf",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-008",
+      "name": "Super Loaf Premium Bread 400g",
+      "category": "Bakery",
+      "sku": "BRD-SPL-400",
+      "barcode": "616110445602",
+      "costPrice": 60,
+      "sellingPrice": 70,
+      "stock": 18,
+      "minStockAlert": 8,
+      "unit": "loaf",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-009",
+      "name": "Ketepa Pride Tea Bags 50s",
+      "category": "Beverages",
+      "sku": "TEA-KET-50S",
+      "barcode": "616110556701",
+      "costPrice": 130,
+      "sellingPrice": 160,
+      "stock": 15,
+      "minStockAlert": 5,
+      "unit": "box",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-010",
+      "name": "Royco Mchuzi Mix Beef 200g",
+      "category": "Cooking & Spices",
+      "sku": "SPC-ROY-200",
+      "barcode": "616110667801",
+      "costPrice": 140,
+      "sellingPrice": 170,
+      "stock": 22,
+      "minStockAlert": 6,
+      "unit": "jar",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-011",
+      "name": "Indomie Instant Noodles Chicken 120g",
+      "category": "Snacks & Fast Food",
+      "sku": "NDL-IND-120",
+      "barcode": "616110778901",
+      "costPrice": 48,
+      "sellingPrice": 60,
+      "wholesalePrice": 55,
+      "stock": 50,
+      "minStockAlert": 15,
+      "unit": "packet",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-012",
+      "name": "Menengai Cream Bar Soap 800g",
+      "category": "Household & Cleaning",
+      "sku": "SOP-MEN-800",
+      "barcode": "616110889001",
+      "costPrice": 185,
+      "sellingPrice": 220,
+      "stock": 16,
+      "minStockAlert": 6,
+      "unit": "bar",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-013",
+      "name": "Geisha Herbal Soap 225g",
+      "category": "Personal Care",
+      "sku": "SOP-GSH-225",
+      "barcode": "616110889002",
+      "costPrice": 105,
+      "sellingPrice": 125,
+      "stock": 28,
+      "minStockAlert": 8,
+      "unit": "bar",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-014",
+      "name": "Sunlight 2in1 Detergent 1kg",
+      "category": "Household & Cleaning",
+      "sku": "DET-SUN-1KG",
+      "barcode": "616110990101",
+      "costPrice": 230,
+      "sellingPrice": 275,
+      "stock": 12,
+      "minStockAlert": 5,
+      "unit": "packet",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-015",
+      "name": "Kensalt Iodized Salt 1kg",
+      "category": "Cooking & Spices",
+      "sku": "SLT-KEN-1KG",
+      "barcode": "616110001201",
+      "costPrice": 35,
+      "sellingPrice": 45,
+      "stock": 35,
+      "minStockAlert": 10,
+      "unit": "packet",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    },
+    {
+      "id": "prod-016",
+      "name": "Safaricom Airtime KSh 100 Scratch Card",
+      "category": "Airtime & Services",
+      "sku": "ART-SAF-100",
+      "barcode": "616110112301",
+      "costPrice": 96,
+      "sellingPrice": 100,
+      "stock": 45,
+      "minStockAlert": 10,
+      "unit": "card",
+      "updatedAt": "2026-10-13T12:26:56.407Z"
+    }
+  ],
+  "sales": [
+    {
+      "id": "sale-1791970474142",
+      "receiptNo": "DC-20261014-5830",
+      "items": [
+        {
+          "productId": "prod-001",
+          "name": "Item",
+          "quantity": 1,
+          "unitPrice": 100,
+          "costPrice": 80,
+          "subtotal": 100
+        }
+      ],
+      "subtotal": 100,
+      "discount": 0,
+      "tax": 0,
+      "total": 100,
+      "profit": 20,
+      "payment": {
+        "method": "MPESA",
+        "mpesaReference": "DUPLICATE_RECEIPT_XYZ_1"
+      },
+      "cashierName": "Attendant",
+      "status": "COMPLETED",
+      "createdAt": "2026-10-14T09:34:34.142Z"
+    },
+    {
+      "id": "sale-1791970474140",
+      "receiptNo": "DC-20261014-3505",
+      "items": [
+        {
+          "productId": "prod-001",
+          "name": "Item",
+          "quantity": 1,
+          "unitPrice": 100,
+          "costPrice": 80,
+          "subtotal": 100
+        }
+      ],
+      "subtotal": 100,
+      "discount": 0,
+      "tax": 0,
+      "total": 100,
+      "profit": 20,
+      "payment": {
+        "method": "MPESA",
+        "mpesaReference": "DUPLICATE_RECEIPT_XYZ_1"
+      },
+      "cashierName": "Attendant",
+      "status": "COMPLETED",
+      "createdAt": "2026-10-14T09:34:34.140Z"
+    },
+    {
+      "id": "sale-1791970421814",
+      "receiptNo": "DC-20261014-1077",
+      "items": [
+        {
+          "productId": "prod-1791970421775-130",
+          "name": "QA Test Flour 2kg",
+          "quantity": 1,
+          "unitPrice": 160,
+          "costPrice": 120,
+          "subtotal": 160
+        }
+      ],
+      "subtotal": 160,
+      "discount": 0,
+      "tax": 0,
+      "total": 160,
+      "profit": 40,
+      "payment": {
+        "method": "SPLIT",
+        "cashAmount": 100,
+        "mpesaAmount": 60,
+        "creditAmount": 0,
+        "mpesaReference": "QA-SPLIT-MPESA-REF"
+      },
+      "cashierName": "Attendant",
+      "status": "COMPLETED",
+      "createdAt": "2026-10-14T09:33:41.814Z"
+    },
+    {
+      "id": "sale-1791970421799",
+      "receiptNo": "DC-20261014-2825",
+      "items": [
+        {
+          "productId": "prod-1791970421775-130",
+          "name": "QA Test Flour 2kg",
+          "quantity": 3,
+          "unitPrice": 160,
+          "costPrice": 120,
+          "subtotal": 480
+        }
+      ],
+      "subtotal": 480,
+      "discount": 0,
+      "tax": 0,
+      "total": 480,
+      "profit": 120,
+      "payment": {
+        "method": "CREDIT",
+        "cashAmount": 0,
+        "mpesaAmount": 0,
+        "creditAmount": 480,
+        "customerId": "cust-1791970421794",
+        "customerName": "QA Test Customer"
+      },
+      "customerId": "cust-1791970421794",
+      "customerName": "QA Test Customer",
+      "cashierName": "Attendant",
+      "status": "COMPLETED",
+      "createdAt": "2026-10-14T09:33:41.799Z"
+    },
+    {
+      "id": "sale-1791970421788",
+      "receiptNo": "DC-20261014-6493",
+      "items": [
+        {
+          "productId": "prod-1791970421775-130",
+          "name": "QA Test Flour 2kg",
+          "quantity": 2,
+          "unitPrice": 160,
+          "costPrice": 120,
+          "subtotal": 320
+        }
+      ],
+      "subtotal": 320,
+      "discount": 20,
+      "tax": 0,
+      "total": 300,
+      "profit": 60,
+      "payment": {
+        "method": "CASH",
+        "cashAmount": 300,
+        "mpesaAmount": 0,
+        "creditAmount": 0
+      },
+      "cashierName": "QA Tester",
+      "status": "COMPLETED",
+      "createdAt": "2026-10-14T09:33:41.788Z"
+    },
+    {
+      "id": "sale-1791894470976",
+      "receiptNo": "DC-20261013-2290",
+      "items": [
+        {
+          "productId": "prod-001",
+          "name": "Unga Jogoo Maize Flour 2kg",
+          "quantity": 2,
+          "unitPrice": 175,
+          "costPrice": 145,
+          "subtotal": 350
+        }
+      ],
+      "subtotal": 350,
+      "discount": 0,
+      "tax": 0,
+      "total": 350,
+      "profit": 60,
+      "payment": {
+        "method": "MPESA",
+        "cashAmount": 0,
+        "mpesaAmount": 350,
+        "creditAmount": 0,
+        "mpesaReference": "SHKTEST01"
+      },
+      "customerName": "Mama Brian",
+      "cashierName": "Wanjohi (Owner)",
+      "status": "COMPLETED",
+      "createdAt": "2026-10-13T12:27:50.976Z"
+    }
+  ],
+  "customers": [
+    {
+      "name": "QA Test Customer",
+      "phone": "0711998877",
+      "estate": "QA Zone",
+      "creditLimit": 5000,
+      "id": "cust-1791970421794",
+      "currentDebt": 180,
+      "totalPurchases": 480,
+      "createdAt": "2026-10-14T09:33:41.794Z"
+    },
+    {
+      "id": "cust-001",
+      "name": "Mama Brian",
+      "phone": "0722123456",
+      "estate": "Pipeline Estate, House 4B",
+      "creditLimit": 5000,
+      "currentDebt": 1450,
+      "totalPurchases": 18200,
+      "createdAt": "2026-08-10T10:00:00.000Z",
+      "notes": "Pays every Friday after Chama meeting"
+    },
+    {
+      "id": "cust-002",
+      "name": "Baba Kevin",
+      "phone": "0733987654",
+      "estate": "Opposite Matatu Stage",
+      "creditLimit": 3000,
+      "currentDebt": 820,
+      "totalPurchases": 9400,
+      "createdAt": "2026-08-15T12:00:00.000Z",
+      "notes": "Regular morning milk and bread customer"
+    },
+    {
+      "id": "cust-003",
+      "name": "Teacher Wanjiku",
+      "phone": "0712345678",
+      "estate": "Roysambu Teachers Flats",
+      "creditLimit": 8000,
+      "currentDebt": 2100,
+      "totalPurchases": 32600,
+      "createdAt": "2026-07-01T08:30:00.000Z",
+      "notes": "Clears balance at end of the month via M-Pesa"
+    },
+    {
+      "id": "cust-004",
+      "name": "Fundi Juma",
+      "phone": "0790112233",
+      "estate": "Woodwork Shed, Stall 12",
+      "creditLimit": 2500,
+      "currentDebt": 450,
+      "totalPurchases": 6800,
+      "createdAt": "2026-09-02T14:15:00.000Z",
+      "notes": "Buys tea, sugar and airtime on credit"
+    },
+    {
+      "id": "cust-005",
+      "name": "Mama Mercy",
+      "phone": "0701554433",
+      "estate": "Glory Hair Salon, Plot 9",
+      "creditLimit": 4000,
+      "currentDebt": 0,
+      "totalPurchases": 14500,
+      "createdAt": "2026-08-20T16:00:00.000Z",
+      "notes": "Zero debt, dependable cash and Till buyer"
+    }
+  ],
+  "ledger": [
+    {
+      "id": "ledg-1791970421808",
+      "customerId": "cust-1791970421794",
+      "type": "CREDIT_REPAYMENT",
+      "amount": 300,
+      "balanceAfter": 180,
+      "paymentMethod": "CASH",
+      "notes": "QA Partial repayment",
+      "date": "2026-10-14T09:33:41.808Z"
+    },
+    {
+      "id": "ledg-1791970421800",
+      "customerId": "cust-1791970421794",
+      "type": "DEBIT_CREDIT_SALE",
+      "amount": 480,
+      "balanceAfter": 480,
+      "referenceSaleId": "sale-1791970421799",
+      "notes": "Sale DC-20261014-2825",
+      "date": "2026-10-14T09:33:41.800Z"
+    },
+    {
+      "id": "ledg-001",
+      "customerId": "cust-001",
+      "type": "DEBIT_CREDIT_SALE",
+      "amount": 1450,
+      "balanceAfter": 1450,
+      "date": "2026-10-10T14:20:00.000Z",
+      "notes": "Credit purchase: 2x Unga Jogoo, 1x Fry-Mate 1L, 2x Broadways Bread"
+    },
+    {
+      "id": "ledg-002",
+      "customerId": "cust-002",
+      "type": "DEBIT_CREDIT_SALE",
+      "amount": 1820,
+      "balanceAfter": 1820,
+      "date": "2026-10-08T09:15:00.000Z",
+      "notes": "Credit purchase for family groceries"
+    },
+    {
+      "id": "ledg-003",
+      "customerId": "cust-002",
+      "type": "CREDIT_REPAYMENT",
+      "amount": 1000,
+      "balanceAfter": 820,
+      "paymentMethod": "MPESA",
+      "mpesaReceipt": "QHK78192LA",
+      "date": "2026-10-11T16:45:00.000Z",
+      "notes": "Repayment via M-Pesa Till"
+    },
+    {
+      "id": "ledg-004",
+      "customerId": "cust-003",
+      "type": "DEBIT_CREDIT_SALE",
+      "amount": 2100,
+      "balanceAfter": 2100,
+      "date": "2026-10-09T18:00:00.000Z",
+      "notes": "Monthly bulk shopping on credit account"
+    },
+    {
+      "id": "ledg-005",
+      "customerId": "cust-004",
+      "type": "DEBIT_CREDIT_SALE",
+      "amount": 450,
+      "balanceAfter": 450,
+      "date": "2026-10-12T11:10:00.000Z",
+      "notes": "Airtime and afternoon snacks"
+    }
+  ],
+  "mpesaTransactions": [
+    {
+      "receiptNo": "DUPLICATE_RECEIPT_XYZ_1",
+      "phoneNumber": "Customer",
+      "amount": 100,
+      "status": "SUCCESS",
+      "accountReference": "592810",
+      "type": "STK_PUSH",
+      "matchedSaleId": "sale-1791970474142",
+      "id": "mpesa-1791970474142-815",
+      "transactionDate": "2026-10-14T09:34:34.142Z"
+    },
+    {
+      "receiptNo": "DUPLICATE_RECEIPT_XYZ_1",
+      "phoneNumber": "Customer",
+      "amount": 100,
+      "status": "SUCCESS",
+      "accountReference": "592810",
+      "type": "STK_PUSH",
+      "matchedSaleId": "sale-1791970474140",
+      "id": "mpesa-1791970474140-833",
+      "transactionDate": "2026-10-14T09:34:34.140Z"
+    },
+    {
+      "checkoutRequestId": "ws_CO_1791970421819_98034",
+      "merchantRequestId": "MR-1791970421819",
+      "receiptNo": "SHKYYBJ0X",
+      "phoneNumber": "254712345678",
+      "amount": 500,
+      "status": "SUCCESS",
+      "accountReference": "TILL592810",
+      "type": "STK_PUSH",
+      "id": "mpesa-1791970421819-709",
+      "transactionDate": "2026-10-14T09:33:41.819Z"
+    },
+    {
+      "receiptNo": "QA-SPLIT-MPESA-REF",
+      "phoneNumber": "Customer",
+      "amount": 60,
+      "status": "SUCCESS",
+      "accountReference": "592810",
+      "type": "STK_PUSH",
+      "matchedSaleId": "sale-1791970421814",
+      "id": "mpesa-1791970421815-526",
+      "transactionDate": "2026-10-14T09:33:41.815Z"
+    },
+    {
+      "receiptNo": "SHKTEST01",
+      "phoneNumber": "Mama Brian",
+      "amount": 350,
+      "status": "SUCCESS",
+      "accountReference": "592810",
+      "type": "STK_PUSH",
+      "matchedSaleId": "sale-1791894470976",
+      "id": "mpesa-1791894470977-12",
+      "transactionDate": "2026-10-13T12:27:50.977Z"
+    },
+    {
+      "id": "mpesa-001",
+      "receiptNo": "SHK8912LX1",
+      "checkoutRequestId": "ws_CO_13102026040101928",
+      "merchantRequestId": "MR-90812-1",
+      "phoneNumber": "254722123456",
+      "amount": 780,
+      "status": "SUCCESS",
+      "accountReference": "TILL592810",
+      "transactionDate": "2026-10-13T10:26:56.407Z",
+      "type": "STK_PUSH",
+      "customerName": "Mama Brian"
+    },
+    {
+      "id": "mpesa-002",
+      "receiptNo": "SHL4329AZ8",
+      "checkoutRequestId": "ws_CO_13102026040201933",
+      "merchantRequestId": "MR-90812-2",
+      "phoneNumber": "254712345678",
+      "amount": 1250,
+      "status": "SUCCESS",
+      "accountReference": "TILL592810",
+      "transactionDate": "2026-10-13T07:26:56.407Z",
+      "type": "C2B_TILL",
+      "customerName": "Teacher Wanjiku"
+    },
+    {
+      "id": "mpesa-003",
+      "receiptNo": "SHM1209PX4",
+      "checkoutRequestId": "ws_CO_13102026040301980",
+      "merchantRequestId": "MR-90812-3",
+      "phoneNumber": "254701554433",
+      "amount": 480,
+      "status": "SUCCESS",
+      "accountReference": "TILL592810",
+      "transactionDate": "2026-10-13T04:26:56.407Z",
+      "type": "STK_PUSH",
+      "customerName": "Mama Mercy"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "exp-001",
+      "title": "Shop Rent - Monthly Advance",
+      "category": "RENT",
+      "amount": 15000,
+      "paymentMethod": "MPESA",
+      "payee": "Karanja Landlord Properties",
+      "receiptNo": "MP-RENT-0981",
+      "date": "2026-10-08T12:26:56.407Z",
+      "notes": "Paid via Landlord Paybill 247247"
+    },
+    {
+      "id": "exp-002",
+      "title": "KPLC Electricity Prepaid Tokens",
+      "category": "ELECTRICITY",
+      "amount": 1200,
+      "paymentMethod": "MPESA",
+      "payee": "Kenya Power",
+      "receiptNo": "3721894-KPLC",
+      "date": "2026-10-11T12:26:56.407Z",
+      "notes": "Token units: 48.6 kWh"
+    },
+    {
+      "id": "exp-003",
+      "title": "Boda Boda stock transport from Marikiti",
+      "category": "TRANSPORT",
+      "amount": 400,
+      "paymentMethod": "CASH",
+      "payee": "Rider Otieno",
+      "date": "2026-10-12T12:26:56.407Z",
+      "notes": "Transport of 2 bales Unga and cooking oil cartons"
+    },
+    {
+      "id": "exp-004",
+      "title": "Brown Khaki Wrapping Paper & Carrier Bags",
+      "category": "PACKAGING",
+      "amount": 650,
+      "paymentMethod": "CASH",
+      "payee": "Nyamakima Packaging Wholesalers",
+      "date": "2026-10-13T12:26:56.407Z",
+      "notes": "1 bundle brown bags"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "inv-001",
+      "invoiceNo": "INV-2026-001",
+      "customerId": "cust-003",
+      "customerName": "Teacher Wanjiku - School Canteen Order",
+      "customerPhone": "0712345678",
+      "customerEmail": "wanjiku@kenyateachers.ac.ke",
+      "customerAddress": "Roysambu Primary School, Block C",
+      "items": [
+        {
+          "id": "i1",
+          "description": "Unga Jogoo Maize Flour 2kg (1 Bale = 12 pkts)",
+          "quantity": 2,
+          "unitPrice": 2016,
+          "total": 4032
+        },
+        {
+          "id": "i2",
+          "description": "Fry-Mate Cooking Oil 1 Litre (Box of 12)",
+          "quantity": 1,
+          "unitPrice": 2880,
+          "total": 2880
+        },
+        {
+          "id": "i3",
+          "description": "Kensalt Iodized Salt 1kg (Bundle of 20)",
+          "quantity": 1,
+          "unitPrice": 850,
+          "total": 850
+        }
+      ],
+      "subtotal": 7762,
+      "tax": 0,
+      "total": 7762,
+      "dueDate": "2026-10-20T12:26:56.407Z",
+      "status": "SENT",
+      "notes": "Terms: 7 Days payment upon delivery to school stores.",
+      "createdAt": "2026-10-11T12:26:56.407Z"
+    }
+  ],
+  "settings": {
+    "id": "biz-001",
+    "name": "Duka Chapchap Biashara Hub",
+    "tagline": "Huduma Bora, Bei Nafuu & Malipo Chapchap",
+    "tillNumber": "592810",
+    "paybillNumber": "400200",
+    "accountNumber": "DUKACHAP",
+    "phone": "0712345678",
+    "email": "dukachapchap@biashara.ke",
+    "address": "Shop #4, Stage Road, Opp. Equity Bank",
+    "town": "Nairobi",
+    "kraPin": "P051892341M",
+    "vatRegistered": false,
+    "vatRate": 16,
+    "currency": "KSh",
+    "receiptFooterMessage": "Asante kwa kuja! Karibu tena Duka Chapchap. Lipa na M-Pesa Till: 592810.",
+    "activePlan": "PRO",
+    "planExpiresAt": "2026-11-12T12:26:56.407Z",
+    "mpesaConsumerKey": "",
+    "mpesaConsumerSecret": "",
+    "mpesaPasskey": "",
+    "whatsappApiKey": "",
+    "whatsappPhoneId": ""
+  }
+}

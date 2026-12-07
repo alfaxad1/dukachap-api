@@ -1,0 +1,35 @@
+{
+  "name": "duka-chap-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch server.ts",
+    "start": "tsx server.ts",
+    "lint": "tsc --noEmit",
+    "db:push": "drizzle-kit push",
+    "db:seed-owner": "tsx src/server/seed-default-owner.ts",
+    "test": "tsx tests/security_and_multitenant.test.ts && tsx tests/daraja.test.ts && tsx tests/onboarding.test.ts && tsx tests/default-owner.test.ts",
+    "test:daraja": "tsx tests/daraja.test.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.2.3",
+    "drizzle-orm": "^0.45.4",
+    "express": "^4.21.2",
+    "firebase-admin": "^14.5.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1",
+    "tsx": "^4.21.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^22.14.0",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "typescript": "^7.0.2"
+  }
+}
