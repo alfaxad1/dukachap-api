@@ -1,7 +1,12 @@
 import { isBillablePlan } from './plans.ts';
 
-export function hasActiveSubscription(business: { activePlan?: string | null; planExpiresAt?: string | null; isSuspended?: boolean | null } | null | undefined, now = Date.now()): boolean {
-  return !!business && !business.isSuspended && isBillablePlan(business.activePlan) && !!business.planExpiresAt && Number.isFinite(Date.parse(business.planExpiresAt)) && Date.parse(business.planExpiresAt) > now;
+export function hasActiveTrial(business: { subscriptionStatus?: string | null; trialExpiresAt?: Date | string | null }, now = Date.now()): boolean {
+  const expiry = business?.trialExpiresAt instanceof Date ? business.trialExpiresAt.getTime() : Date.parse(String(business?.trialExpiresAt || ''));
+  return business?.subscriptionStatus === 'TRIALING' && Number.isFinite(expiry) && expiry > now;
+}
+
+export function hasActiveSubscription(business: { activePlan?: string | null; planExpiresAt?: string | null; isSuspended?: boolean | null; subscriptionStatus?: string | null; trialExpiresAt?: Date | string | null } | null | undefined, now = Date.now()): boolean {
+  return !!business && !business.isSuspended && (hasActiveTrial(business, now) || (isBillablePlan(business.activePlan) && !!business.planExpiresAt && Number.isFinite(Date.parse(business.planExpiresAt)) && Date.parse(business.planExpiresAt) > now));
 }
 
 export function subscriptionPathAllowed(path: string, method: string): boolean {

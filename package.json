@@ -9,7 +9,7 @@
     "lint": "tsc --noEmit",
     "db:push": "drizzle-kit push",
     "db:seed-owner": "tsx src/server/seed-default-owner.ts",
-    "test": "tsx tests/security_and_multitenant.test.ts && tsx tests/daraja.test.ts && tsx tests/onboarding.test.ts && tsx tests/default-owner.test.ts",
+    "test": "tsx tests/security_and_multitenant.test.ts && tsx tests/daraja.test.ts && tsx tests/onboarding.test.ts && tsx tests/default-owner.test.ts && tsx tests/industry_trial.test.ts",
     "test:daraja": "tsx tests/daraja.test.ts"
   },
   "dependencies": {

@@ -150,7 +150,7 @@ export interface Invoice {
   createdAt: string;
 }
 
-export type PlanType = 'STARTER' | 'PRO' | 'MULTI_BRANCH';
+export type PlanType = 'STARTER' | 'PRO' | 'MULTI_BRANCH' | 'TRIAL' | 'ENTERPRISE';
 
 export interface BusinessSettings {
   id: string;

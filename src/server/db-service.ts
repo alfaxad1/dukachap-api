@@ -100,6 +100,11 @@ export async function getBusinessById(businessId: string): Promise<BusinessSetti
       receiptFooterMessage: b.receiptFooterMessage || '',
       activePlan: (b.activePlan as any) || 'STARTER',
       planExpiresAt: b.planExpiresAt,
+      industryCode: b.industryCode || undefined,
+      businessType: b.businessType || undefined,
+      businessSize: b.businessSize || undefined,
+      trialExpiresAt: b.trialExpiresAt?.toISOString?.() || b.trialExpiresAt || undefined,
+      subscriptionStatus: b.subscriptionStatus || 'LEGACY',
     };
   } catch (error) {
     console.error('Failed to get business:', error);

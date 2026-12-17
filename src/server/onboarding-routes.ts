@@ -125,3 +125,48 @@ onboardingRouter.post('/auth/register', rateLimitAuth(10, 60), async (req, res) 
     res.status(201).json({ created: true, email, emailsSent });
   } catch (error: any) { console.error('Paid registration failed', error.message); res.status(400).json({ error: error.message || 'Unable to create account.' }); }
 });
+// Duka Chapchap 2.0: transparent industry catalogue and no-payment trial signup.
+import { INDUSTRY_CATALOG, getIndustry, recommendPlan } from '../shared/industry-catalog.ts';
+onboardingRouter.get('/v2/catalog', (_req, res) => {
+  res.json({ currency: 'KES', trialDays: 21, paymentRequiredAtSignup: false, pricesAreIllustrative: true, industries: INDUSTRY_CATALOG });
+});
+
+onboardingRouter.post('/v2/trials', rateLimitAuth(8, 60), async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const phone = formatPhone(String(req.body.phone || ''));
+    const ownerName = String(req.body.ownerName || '').trim();
+    const businessName = String(req.body.businessName || '').trim();
+    const location = String(req.body.location || '').trim();
+    const industryCode = String(req.body.industryCode || '');
+    const businessType = String(req.body.businessType || '').trim();
+    const businessSize = String(req.body.businessSize || '').trim();
+    const password = req.body.password;
+    const industry = getIndustry(industryCode);
+    if (!emailPattern.test(email) || !phone || !ownerName || !businessName || !location || !businessType || !businessSize || !industry || !industry.types.includes(businessType) || !industry.sizing.includes(businessSize) || typeof password !== 'string' || password.length < 8 || password.length > 128) {
+      return res.status(400).json({ error: 'Complete all business and account details using a valid industry, business type and size.' });
+    }
+    const passwordHash = await hashCredential(password);
+    const chosenScale = industry.sizing.indexOf(businessSize);
+    const suggested = recommendPlan(industryCode, chosenScale);
+    const started = new Date();
+    const expires = new Date(started.getTime() + 21 * 24 * 60 * 60 * 1000);
+    const businessId = crypto.randomUUID();
+    await db.transaction(async tx => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${email}, 2026))`);
+      const [existing] = await tx.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+      if (existing) throw new Error('An account with this email already exists. Sign in instead.');
+      await tx.insert(businesses).values({
+        id: businessId, name: businessName, phone, email, town: location, address: location, currency: 'KSh',
+        activePlan: 'TRIAL', planExpiresAt: expires.toISOString(), industryCode, businessType, businessSize,
+        configuration: { modules: suggested?.modules || [], trial: true, recommendedPlan: suggested?.code || 'STARTER', branches: 1 },
+        trialStartedAt: started, trialExpiresAt: expires, subscriptionStatus: 'TRIALING'
+      });
+      await tx.insert(users).values({ id: crypto.randomUUID(), businessId, email, name: ownerName, role: 'OWNER', passwordHash, phone });
+    });
+    res.status(201).json({ created: true, trialDays: 21, trialStartedAt: started.toISOString(), trialExpiresAt: expires.toISOString(), recommendedPlan: suggested?.code || 'STARTER', message: 'Your 21-day free trial is ready. No payment was taken.' });
+  } catch (error: any) {
+    console.error('Trial registration failed', error.message);
+    res.status(400).json({ error: error.message || 'Unable to create trial account.' });
+  }
+});

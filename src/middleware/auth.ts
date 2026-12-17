@@ -10,7 +10,7 @@ import { hasActiveSubscription, subscriptionPathAllowed } from '../shared/subscr
 async function businessAccess(businessId: string, email: string, path: string, method: string) {
   const admins = (process.env.PLATFORM_ADMIN_EMAILS || '').split(',').map((x) => x.trim().toLowerCase());
   if (email && admins.includes(email.toLowerCase())) return null;
-  const [business] = await db.select({ isSuspended: businesses.isSuspended, activePlan: businesses.activePlan, planExpiresAt: businesses.planExpiresAt }).from(businesses).where(eq(businesses.id, businessId)).limit(1);
+  const [business] = await db.select({ isSuspended: businesses.isSuspended, activePlan: businesses.activePlan, planExpiresAt: businesses.planExpiresAt, subscriptionStatus: businesses.subscriptionStatus, trialExpiresAt: businesses.trialExpiresAt }).from(businesses).where(eq(businesses.id, businessId)).limit(1);
   if (!business || business.isSuspended) return { status: 403, error: 'This shop has been suspended. Contact Duka Chap support.' };
   if (!hasActiveSubscription(business) && !subscriptionPathAllowed(path, method)) return { status: 402, error: 'Your subscription has expired. Renew to continue.', code: 'SUBSCRIPTION_REQUIRED' };
   return null;

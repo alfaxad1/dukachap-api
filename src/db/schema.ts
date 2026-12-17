@@ -22,6 +22,13 @@ export const businesses = pgTable('businesses', {
   currency: text('currency').default('KES'),
   receiptFooterMessage: text('receipt_footer_message').default('Asante kwa kununua nasi! Karibu tena.'),
   activePlan: text('active_plan').default('STARTER'), // STARTER, PRO, MULTI_BRANCH
+  industryCode: text('industry_code'),
+  businessType: text('business_type'),
+  businessSize: text('business_size'),
+  configuration: jsonb('configuration').$type<Record<string, unknown>>().default({}),
+  trialStartedAt: timestamp('trial_started_at', { withTimezone: true }),
+  trialExpiresAt: timestamp('trial_expires_at', { withTimezone: true }),
+  subscriptionStatus: text('subscription_status').default('LEGACY').notNull(),
   planExpiresAt: text('plan_expires_at').notNull(),
   mpesaConsumerKey: text('mpesa_consumer_key'),
   mpesaConsumerSecret: text('mpesa_consumer_secret'),
