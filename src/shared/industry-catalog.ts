@@ -14,5 +14,40 @@ export const INDUSTRY_CATALOG: Industry[] = [
  ['salon','Salons & Beauty',['Salon','Barbershop','Spa'],[999,1999,4999]],['agriculture','Agriculture',['Farm','Agro-dealer','Agribusiness'],[999,2499,5999]],['fashion','Fashion & Boutiques',['Boutique','Fashion retailer','Clothing wholesaler'],[999,1999,4999]],['services','Professional Services',['Consultancy','Agency','Professional practice'],[999,1999,4999]],['construction','Construction & Contracting',['Contractor','Construction company','Supplier'],[1999,4999,null]],['logistics','Logistics & Transport',['Courier','Transport operator','Logistics company'],[1999,4999,null]]
  ].map(([code,name,types,prices])=>({code:String(code),name:String(name),types:types as string[],sizing:['Sole operator / small team','Growing team','Multiple teams / sites'],plans:(prices as (number|null)[]).map((v,i)=>p(['STARTER','PRO','ENTERPRISE'][i],['Starter','Professional','Enterprise'][i],v,['Smaller operators','Growing businesses','Large operations'][i],['sales','customers','finance','reports']))}))
 ];
+
+// Broad business directory. This is a practical starting taxonomy, not a closed list;
+// the "Other / Not listed" route covers business models outside the directory.
+const additionalIndustries: Array<[string,string,string[]]> = [
+ ['education','Education & Training',['School','College','Training centre','Tutor','Online learning provider']],
+ ['healthcare','Healthcare & Wellness',['Clinic','Dental practice','Diagnostic centre','Wellness centre','Veterinary practice']],
+ ['automotive','Automotive & Mobility',['Garage','Auto dealer','Car wash','Tyre shop','Spare-parts dealer']],
+ ['hardware','Hardware & Building Materials',['Hardware shop','Building-material supplier','Electrical shop','Plumbing supplier']],
+ ['ecommerce','E-commerce & Online Selling',['Online store','Social-commerce seller','Marketplace seller']],
+ ['real_estate','Real Estate & Property',['Property manager','Estate agent','Landlord','Property developer']],
+ ['beauty_wellness','Beauty, Fitness & Personal Care',['Gym','Fitness studio','Spa','Barbershop','Beauty studio']],
+ ['laundry','Laundry & Cleaning',['Laundry','Dry cleaner','Cleaning company','Pest-control service']],
+ ['events','Events & Entertainment',['Event planner','Venue','Equipment hire','Entertainment business']],
+ ['travel','Travel & Tourism',['Travel agency','Tour operator','Tour guide','Car hire']],
+ ['fisheries','Fisheries & Aquaculture',['Fish farm','Fish trader','Fishing cooperative','Aquaculture supplier']],
+ ['energy','Energy, Fuel & Utilities',['Fuel station','LPG dealer','Solar installer','Water supplier']],
+ ['security','Security & Safety Services',['Security company','Guarding service','CCTV installer','Safety supplier']],
+ ['media','Media, Marketing & Creative',['Marketing agency','Production house','Photographer','Printing business']],
+ ['technology','Technology & IT Services',['IT support','Software company','Telecom dealer','Electronics repair']],
+ ['finance','Accounting & Financial Services',['Accounting firm','Bookkeeper','Microfinance operator','Insurance agency']],
+ ['nonprofit','Non-profit & Community Organisations',['NGO','Community organisation','Association','Cooperative']],
+ ['childcare','Childcare & Care Services',['Daycare','Children centre','Home-care provider']],
+ ['repair','Repair & Maintenance Services',['Appliance repair','Electronics repair','Equipment maintenance','Workshop']],
+ ['personal_services','Personal & Local Services',['Tailor','Laundry agent','Photocopy shop','Cyber cafe','Other local service']],
+ ['furniture','Furniture & Homeware',['Furniture maker','Furniture shop','Homeware retailer','Interior business']],
+ ['import_export','Import & Export',['Importer','Exporter','Clearing agent','Cross-border trader']],
+ ['b2b_supply','B2B Supply & Procurement',['Office supplier','Institutional supplier','Tender supplier','Corporate procurement']],
+];
+for (const [code,name,types] of additionalIndustries) {
+  if (!INDUSTRY_CATALOG.some(x=>x.code===code)) INDUSTRY_CATALOG.push({
+    code,name,types,sizing:['Solo / micro business','Small team / one location','Growing team / several locations'],
+    plans:[p('STARTER',`${name} Starter`,999,'Small operators',['sales','customers','expenses','finance','reports']),p('PRO',`${name} Professional`,2499,'Growing businesses',['sales','customers','expenses','finance','reports','inventory','staff','workflows']),p('ENTERPRISE',`${name} Enterprise`,6999,'Large or multi-location operations',['all-core','multi-branch','permissions','advanced-analytics'])]
+  });
+}
+INDUSTRY_CATALOG.push({code:'other',name:'Other / Not listed',types:['Other'],sizing:['Micro / solo','Small','Growing','Large / enterprise'],plans:[]});
 export function getIndustry(code:string){return INDUSTRY_CATALOG.find(x=>x.code===code);}
 export function recommendPlan(industryCode:string, scaleIndex:number){const industry=getIndustry(industryCode); if(!industry)return null; return industry.plans[Math.max(0,Math.min(2,scaleIndex))] ?? industry.plans[0];}

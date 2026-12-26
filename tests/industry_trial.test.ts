@@ -10,4 +10,6 @@ const now = Date.now();
 assert.equal(hasActiveTrial({ subscriptionStatus: 'TRIALING', trialExpiresAt: new Date(now + 1000) }, now), true);
 assert.equal(hasActiveTrial({ subscriptionStatus: 'TRIALING', trialExpiresAt: new Date(now - 1000) }, now), false);
 assert.equal(hasActiveSubscription({ activePlan: 'TRIAL', subscriptionStatus: 'TRIALING', trialExpiresAt: new Date(now + 1000) }, now), true);
+assert.equal(hasActiveSubscription({ activePlan: 'STARTER', trialEndsAt: new Date(now + 1000).toISOString() }, now), true);
+assert.equal(hasActiveSubscription({ activePlan: 'STARTER', trialEndsAt: new Date(now - 1000).toISOString() }, now), false);
 console.log('Industry catalogue and trial access tests passed.');

@@ -1,12 +1,17 @@
 import { isBillablePlan } from './plans.ts';
 
-export function hasActiveTrial(business: { subscriptionStatus?: string | null; trialExpiresAt?: Date | string | null }, now = Date.now()): boolean {
-  const expiry = business?.trialExpiresAt instanceof Date ? business.trialExpiresAt.getTime() : Date.parse(String(business?.trialExpiresAt || ''));
-  return business?.subscriptionStatus === 'TRIALING' && Number.isFinite(expiry) && expiry > now;
+export function hasActiveTrial(business: { subscriptionStatus?: string | null; trialExpiresAt?: Date | string | null; trialEndsAt?: string | null }, now = Date.now()): boolean {
+  const raw = business?.trialExpiresAt || business?.trialEndsAt;
+  const expiry = raw instanceof Date ? raw.getTime() : Date.parse(String(raw || ''));
+  const isNewTrial = business?.subscriptionStatus === 'TRIALING';
+  const isLegacyTrial = !!business?.trialEndsAt;
+  return (isNewTrial || isLegacyTrial) && Number.isFinite(expiry) && expiry > now;
 }
 
-export function hasActiveSubscription(business: { activePlan?: string | null; planExpiresAt?: string | null; isSuspended?: boolean | null; subscriptionStatus?: string | null; trialExpiresAt?: Date | string | null } | null | undefined, now = Date.now()): boolean {
-  return !!business && !business.isSuspended && (hasActiveTrial(business, now) || (isBillablePlan(business.activePlan) && !!business.planExpiresAt && Number.isFinite(Date.parse(business.planExpiresAt)) && Date.parse(business.planExpiresAt) > now));
+export function hasActiveSubscription(business: { activePlan?: string | null; planExpiresAt?: string | null; isSuspended?: boolean | null; subscriptionStatus?: string | null; trialExpiresAt?: Date | string | null; trialEndsAt?: string | null } | null | undefined, now = Date.now()): boolean {
+  const hasValidExpiry = !!business?.planExpiresAt && Number.isFinite(Date.parse(business.planExpiresAt)) && Date.parse(business.planExpiresAt) > now;
+  const isActiveCustomPlan = business?.subscriptionStatus === 'ACTIVE' && /^CUSTOM_(ESSENTIAL|GROWTH|SCALE)$/.test(String(business?.activePlan || ''));
+  return !!business && !business.isSuspended && (hasActiveTrial(business, now) || (hasValidExpiry && (isBillablePlan(business.activePlan) || isActiveCustomPlan)));
 }
 
 export function subscriptionPathAllowed(path: string, method: string): boolean {

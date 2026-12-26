@@ -1,3 +1,5 @@
+-- Backward-compatible Duka Chapchap 2.0 additions. Existing trial_ends_at is retained.
+ALTER TABLE businesses ADD COLUMN IF NOT EXISTS trial_ends_at text;
 -- Duka Chapchap 2.0: additive tenant configuration and trial metadata.
 ALTER TABLE businesses ADD COLUMN IF NOT EXISTS industry_code text;
 ALTER TABLE businesses ADD COLUMN IF NOT EXISTS business_type text;

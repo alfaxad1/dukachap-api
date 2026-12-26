@@ -150,7 +150,7 @@ export interface Invoice {
   createdAt: string;
 }
 
-export type PlanType = 'STARTER' | 'PRO' | 'MULTI_BRANCH' | 'TRIAL' | 'ENTERPRISE';
+export type PlanType = 'STARTER' | 'PRO' | 'MULTI_BRANCH' | 'TRIAL' | 'ENTERPRISE' | 'CUSTOM_ESSENTIAL' | 'CUSTOM_GROWTH' | 'CUSTOM_SCALE';
 
 export interface BusinessSettings {
   id: string;
@@ -173,6 +173,11 @@ export interface BusinessSettings {
   receiptFooterMessage: string;
   activePlan: PlanType;
   planExpiresAt: string;
+  industryCode?: string;
+  businessType?: string;
+  businessSize?: string;
+  configuration?: Record<string, unknown>;
+  subscriptionStatus?: string;
   mpesaConsumerKey?: string;
   mpesaConsumerSecret?: string;
   mpesaPasskey?: string;

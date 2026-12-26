@@ -103,6 +103,8 @@ export async function getBusinessById(businessId: string): Promise<BusinessSetti
       industryCode: b.industryCode || undefined,
       businessType: b.businessType || undefined,
       businessSize: b.businessSize || undefined,
+      configuration: b.configuration || {},
+      trialEndsAt: b.trialEndsAt || null,
       trialExpiresAt: b.trialExpiresAt?.toISOString?.() || b.trialExpiresAt || undefined,
       subscriptionStatus: b.subscriptionStatus || 'LEGACY',
     };
