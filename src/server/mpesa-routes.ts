@@ -14,7 +14,7 @@ import {
   parseStkCallback, shopCallbackUrls, platformCallbackUrls, platformConfig,
 } from './daraja.ts';
 import { encryptSecret, decryptSecret } from './secret-box.ts';
-import { PLAN_PRICES, isBillablePlan, monthsCovered, extendExpiry, BillablePlan } from '../shared/plans.ts';
+import { PLAN_PRICES, isBillablePlan, extendExpiry } from '../shared/plans.ts';
 
 const uid = () => crypto.randomUUID();
 const ACK = { ResultCode: 0, ResultDesc: 'Accepted' };
@@ -89,20 +89,44 @@ async function newShopNumber(): Promise<string> {
   throw new Error('Could not allocate a shop number');
 }
 
-async function applySubscription(paymentId: string, businessId: string, plan: BillablePlan, amount: number, appliedBy: string) {
-  const months = monthsCovered(plan, amount);
-  if (months < 1) throw new Error(`Amount KES ${amount} does not cover one month of ${plan} (KES ${PLAN_PRICES[plan]}).`);
+type BusinessPlanInfo = { code: string; name: string; monthlyKes: number };
+function resolveBusinessPlan(business: { configuration?: Record<string, unknown> | null }, planCode: string): BusinessPlanInfo | null {
+  if (isBillablePlan(planCode)) return { code: planCode, name: planCode, monthlyKes: PLAN_PRICES[planCode] };
+  if (!/^CUSTOM_(ESSENTIAL|GROWTH|SCALE)$/.test(planCode)) return null;
+  const customBusiness = (business.configuration as any)?.customBusiness;
+  const plan = Array.isArray(customBusiness?.plans) ? customBusiness.plans.find((item: any) => item?.code === planCode) : null;
+  const monthlyKes = Number(plan?.monthlyKes);
+  if (!plan || !Number.isFinite(monthlyKes) || monthlyKes < 399 || monthlyKes > 1000000) return null;
+  return { code: planCode, name: String(plan.name || planCode).slice(0, 80), monthlyKes: Math.ceil(monthlyKes) };
+}
+
+async function isPlanAvailableForBusiness(businessId: string, planCode: string) {
+  if (isBillablePlan(planCode)) return true;
+  const [business] = await db.select({ configuration: businesses.configuration }).from(businesses).where(eq(businesses.id, businessId)).limit(1);
+  return !!business && !!resolveBusinessPlan(business, planCode);
+}
+
+async function applySubscription(paymentId: string, businessId: string, plan: string, amount: number, appliedBy: string) {
   return db.transaction(async (tx) => {
     const [payment] = await tx.select().from(subscriptionPayments).where(eq(subscriptionPayments.id, paymentId)).for('update');
     if (!payment || !['PENDING', 'SUCCESS'].includes(payment.status)) throw new Error('Payment already applied or not confirmed.');
     const [biz] = await tx.select().from(businesses).where(eq(businesses.id, businessId)).for('update');
     if (!biz) throw new Error('Shop not found');
+    const planInfo = resolveBusinessPlan(biz, plan);
+    if (!planInfo) throw new Error('This subscription package is not available for this business. Refresh your packages and try again.');
+    const months = Math.floor(Number(amount) / planInfo.monthlyKes);
+    if (!Number.isFinite(months) || months < 1) throw new Error(`Amount KES ${amount} does not cover one month of ${planInfo.name} (KES ${planInfo.monthlyKes}).`);
     const planExpiresAt = extendExpiry(biz.activePlan === plan ? biz.planExpiresAt : null, months);
-    await tx.update(businesses).set({ activePlan: plan, planExpiresAt, updatedAt: new Date() }).where(eq(businesses.id, businessId));
+    const oldConfig = (biz.configuration || {}) as Record<string, unknown>;
+    await tx.update(businesses).set({
+      activePlan: plan, planExpiresAt, subscriptionStatus: 'ACTIVE',
+      configuration: { ...oldConfig, selectedSubscription: { code: plan, name: planInfo.name, monthlyKes: planInfo.monthlyKes, activatedAt: new Date().toISOString() } },
+      updatedAt: new Date()
+    }).where(eq(businesses.id, businessId));
     await tx.update(subscriptionPayments)
       .set({ businessId, plan, months, status: 'APPLIED', appliedAt: new Date(), appliedBy })
       .where(eq(subscriptionPayments.id, paymentId));
-    return { plan, months, planExpiresAt };
+    return { plan, months, planExpiresAt, monthlyKes: planInfo.monthlyKes };
   });
 }
 
@@ -190,7 +214,7 @@ mpesaPublicRouter.post('/pay/platform/stk', async (req: Request, res: Response) 
           // Paid onboarding: confirmed, but only usable by the checkout token that owns it.
           await db.update(subscriptionPayments).set({ status: 'SUCCESS', receiptNo: cb.receiptNo, resultDesc: cb.resultDesc, rawCallback: req.body })
             .where(eq(subscriptionPayments.id, p.id));
-        } else if (cb.resultCode === 0 && cb.amount != null && cb.amount >= Number(p.amount) && p.businessId && isBillablePlan(p.plan)) {
+        } else if (cb.resultCode === 0 && cb.amount != null && cb.amount >= Number(p.amount) && p.businessId && typeof p.plan === 'string') {
           await applySubscription(p.id, p.businessId, p.plan, cb.amount, 'STK_CALLBACK');
           await db.update(subscriptionPayments).set({ receiptNo: cb.receiptNo, resultDesc: cb.resultDesc, rawCallback: req.body }).where(eq(subscriptionPayments.id, p.id));
         } else {
@@ -422,8 +446,14 @@ function mapTx(t: typeof mpesaTransactions.$inferSelect) {
 mpesaProtectedRouter.get('/billing/info', async (req: AuthRequest, res) => {
   const pc = platformConfig();
   const shop = await loadShopConfig(req.user!.businessId);
+  const [business] = await db.select({ configuration: businesses.configuration }).from(businesses).where(eq(businesses.id, req.user!.businessId)).limit(1);
+  const savedPlans = (business?.configuration as any)?.customBusiness?.plans;
+  const customPlans = (Array.isArray(savedPlans) ? savedPlans : []).filter((plan: any) => /^CUSTOM_(ESSENTIAL|GROWTH|SCALE)$/.test(String(plan?.code)) && Number.isFinite(Number(plan?.monthlyKes)));
+  const customPrices = Object.fromEntries(customPlans.map((plan: any) => [plan.code, Number(plan.monthlyKes)]));
   res.json({
     prices: PLAN_PRICES,
+    customPlans,
+    customPrices,
     stkAvailable: !!pc,
     payTo: pc ? { type: pc.shortcodeType, number: pc.shortcodeType === 'till' ? pc.tillNumber : pc.shortcode } :
       process.env.PLATFORM_MPESA_TILL_NUMBER ? { type: 'till', number: process.env.PLATFORM_MPESA_TILL_NUMBER } : null,
@@ -434,17 +464,20 @@ mpesaProtectedRouter.get('/billing/info', async (req: AuthRequest, res) => {
 mpesaProtectedRouter.post('/billing/stk', requireRole(['OWNER']), async (req: AuthRequest, res) => {
   try {
     const { plan, months: m, phone } = req.body || {};
-    if (!isBillablePlan(plan)) return res.status(400).json({ error: 'Choose a valid package.' });
+    const planCode = String(plan || '');
+    const [business] = await db.select({ configuration: businesses.configuration }).from(businesses).where(eq(businesses.id, req.user!.businessId)).limit(1);
+    const planInfo = business ? resolveBusinessPlan(business, planCode) : null;
+    if (!planInfo) return res.status(400).json({ error: 'Choose a valid package available to your business.' });
     const months = Math.max(1, Math.min(12, Math.floor(Number(m) || 1)));
     const formatted = formatPhone(phone);
     if (!formatted) return res.status(400).json({ error: 'Enter a valid Safaricom number.' });
     const pc = platformConfig();
     if (!pc) return res.status(503).json({ error: 'Package payments via STK are not configured yet. Pay via Till instead.' });
-    const amount = PLAN_PRICES[plan] * months;
-    const r = await stkPush(pc, { amount, phone: formatted, accountReference: `DUKA-${plan}`.slice(0, 12), transactionDesc: 'Subscription' });
+    const amount = planInfo.monthlyKes * months;
+    const r = await stkPush(pc, { amount, phone: formatted, accountReference: `DUKA-${planCode}`.slice(0, 12), transactionDesc: 'Subscription' });
     const id = uid();
     await db.insert(subscriptionPayments).values({
-      id, businessId: req.user!.businessId, plan, months, amount: String(amount.toFixed(2)), method: 'STK', phone: formatted,
+      id, businessId: req.user!.businessId, plan: planCode, months, amount: String(amount.toFixed(2)), method: 'STK', phone: formatted,
       checkoutRequestId: r.checkoutRequestId, merchantRequestId: r.merchantRequestId, status: 'PENDING',
     });
     res.json({ id, status: 'PENDING', amount });
@@ -478,8 +511,8 @@ mpesaProtectedRouter.get('/billing/payments/:id', async (req: AuthRequest, res) 
 mpesaProtectedRouter.post('/billing/claim-c2b', requireRole(['OWNER']), async (req: AuthRequest, res) => {
   try {
     const receiptNo = String(req.body?.receiptNo || '').trim().toUpperCase();
-    const plan = req.body?.plan;
-    if (!isBillablePlan(plan)) return res.status(400).json({ error: 'Choose a valid package.' });
+    const plan = String(req.body?.plan || '');
+    if (!(await isPlanAvailableForBusiness(req.user!.businessId, plan))) return res.status(400).json({ error: 'Choose a valid package available to your business.' });
     if (!/^[A-Z0-9]{8,12}$/.test(receiptNo)) return res.status(400).json({ error: 'Enter the M-Pesa code from your SMS, e.g. TLD892KL92.' });
     // Atomically take ownership of the unassigned payment.
     const claimed = await db.update(subscriptionPayments)
@@ -585,7 +618,7 @@ mpesaProtectedRouter.get('/admin/payments', requirePlatformAdmin, async (req, re
 mpesaProtectedRouter.post('/admin/payments/:id/assign', requirePlatformAdmin, async (req: AuthRequest, res) => {
   try {
     const { businessId, plan } = req.body || {};
-    if (!isBillablePlan(plan) || !businessId) return res.status(400).json({ error: 'Shop and plan are required' });
+    if (!businessId || !(await isPlanAvailableForBusiness(businessId, String(plan || '')))) return res.status(400).json({ error: 'Shop and a package available to that business are required' });
     const claimed = await db.update(subscriptionPayments).set({ businessId, plan, status: 'SUCCESS' })
       .where(and(eq(subscriptionPayments.id, req.params.id), eq(subscriptionPayments.status, 'UNASSIGNED'))).returning();
     if (!claimed.length) return res.status(409).json({ error: 'Payment is not unassigned' });

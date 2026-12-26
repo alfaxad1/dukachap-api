@@ -8,7 +8,7 @@ import { platformConfig, stkPush, formatPhone } from './daraja.ts';
 import { PLAN_PRICES, isBillablePlan, extendExpiry } from '../shared/plans.ts';
 import { confirmedPaymentUsable } from '../shared/subscription.ts';
 import { hashCredential } from './db-service.ts';
-import { sendAccountEmails } from './account-emails.ts';
+import { sendAccountEmails, sendTrialWelcome } from './account-emails.ts';
 
 export const onboardingRouter = Router();
 const digest = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
@@ -101,8 +101,27 @@ onboardingRouter.post('/auth/register', rateLimitAuth(10, 60), async (req, res) 
     const businessName = String(req.body.businessName || '').trim();
     const location = String(req.body.town || '').trim();
     const phone = formatPhone(String(req.body.phone || ''));
-    if (!emailPattern.test(email) || !phone || !ownerName || !businessName || !location || ownerName.length > 120 || businessName.length > 160 || location.length > 240 || typeof password !== 'string' || password.length < 8 || password.length > 128 || typeof intentId !== 'string' || typeof checkoutToken !== 'string') return res.status(400).json({ error: 'Complete all account details, use a password of 8–128 characters, and confirm payment first.' });
+    if (!emailPattern.test(email) || !phone || !ownerName || !businessName || !location || ownerName.length > 120 || businessName.length > 160 || location.length > 240 || typeof password !== 'string' || password.length < 8 || password.length > 128) return res.status(400).json({ error: 'Complete all account details and use a password of 8–128 characters.' });
     const passwordHash = await hashCredential(password);
+
+    // A direct registration starts a 21-day full-access trial. Paid checkout registration
+    // remains supported below for existing checkout links and completed payment intents.
+    if (!intentId && !checkoutToken) {
+      const result = await db.transaction(async tx => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${email}, 2026))`);
+        const [existing] = await tx.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
+        if (existing) throw new Error('An account with this email already exists. Sign in instead.');
+        const businessId = crypto.randomUUID();
+        const trialEndsAt = new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString();
+        // Keep planExpiresAt valid for older clients; trialEndsAt is the authoritative trial window.
+        await tx.insert(businesses).values({ id: businessId, name: businessName, phone, email, town: location, address: location, currency: 'KSh', activePlan: 'STARTER', planExpiresAt: trialEndsAt, trialEndsAt });
+        await tx.insert(users).values({ id: crypto.randomUUID(), businessId, email, name: ownerName, role: 'OWNER', passwordHash, phone });
+        return { email, name: ownerName, shopName: businessName, location, phone, plan: 'TRIAL', months: 0, amount: 0, receipt: '', invoiceId: `TRIAL-${businessId.slice(0, 8).toUpperCase()}`, expiresAt: trialEndsAt };
+      });
+      const emailsSent = await sendTrialWelcome(result);
+      return res.status(201).json({ created: true, email, emailsSent, trialDays: 21, trialEndsAt: result.expiresAt });
+    }
+    if (typeof intentId !== 'string' || typeof checkoutToken !== 'string') return res.status(400).json({ error: 'Checkout details are incomplete.' });
     const result = await db.transaction(async tx => {
       // Serialize registrations for one email even across independent checkout intents.
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${email}, 2026))`);
@@ -123,12 +142,31 @@ onboardingRouter.post('/auth/register', rateLimitAuth(10, 60), async (req, res) 
     const emailsSent = await sendAccountEmails(result);
     // Account creation does not silently sign the new owner in.
     res.status(201).json({ created: true, email, emailsSent });
-  } catch (error: any) { console.error('Paid registration failed', error.message); res.status(400).json({ error: error.message || 'Unable to create account.' }); }
+  } catch (error: any) { console.error('Registration failed', error.message); res.status(400).json({ error: error.message || 'Unable to create account.' }); }
 });
+
 // Duka Chapchap 2.0: transparent industry catalogue and no-payment trial signup.
 import { INDUSTRY_CATALOG, getIndustry, recommendPlan } from '../shared/industry-catalog.ts';
+import { recommendOtherBusiness } from '../shared/business-recommender.ts';
 onboardingRouter.get('/v2/catalog', (_req, res) => {
   res.json({ currency: 'KES', trialDays: 21, paymentRequiredAtSignup: false, pricesAreIllustrative: true, industries: INDUSTRY_CATALOG });
+});
+
+// Recommend a fit-for-purpose package for an unlisted business. This is a transparent
+// rule-based engine; it does not send business descriptions to a third-party AI service.
+onboardingRouter.post('/v2/recommendations', rateLimitAuth(20, 60), (req, res) => {
+  const businessDescription = String(req.body.businessDescription || '').trim();
+  if (businessDescription.length < 20 || businessDescription.length > 600) {
+    return res.status(400).json({ error: 'Please describe what your business does in 20–600 characters.' });
+  }
+  const recommendation = recommendOtherBusiness({
+    businessDescription,
+    operationType: String(req.body.operationType || '').slice(0, 100),
+    employees: req.body.employees,
+    outlets: req.body.outlets,
+    monthlyTransactions: req.body.monthlyTransactions,
+  });
+  return res.json(recommendation);
 });
 
 onboardingRouter.post('/v2/trials', rateLimitAuth(8, 60), async (req, res) => {
@@ -141,14 +179,25 @@ onboardingRouter.post('/v2/trials', rateLimitAuth(8, 60), async (req, res) => {
     const industryCode = String(req.body.industryCode || '');
     const businessType = String(req.body.businessType || '').trim();
     const businessSize = String(req.body.businessSize || '').trim();
+    const businessDescription = String(req.body.businessDescription || '').trim();
+    const operationType = String(req.body.operationType || '').trim().slice(0, 100);
+    const employees = Number(req.body.employees || 1);
+    const outlets = Number(req.body.outlets || 1);
+    const monthlyTransactions = Number(req.body.monthlyTransactions || 100);
     const password = req.body.password;
     const industry = getIndustry(industryCode);
-    if (!emailPattern.test(email) || !phone || !ownerName || !businessName || !location || !businessType || !businessSize || !industry || !industry.types.includes(businessType) || !industry.sizing.includes(businessSize) || typeof password !== 'string' || password.length < 8 || password.length > 128) {
-      return res.status(400).json({ error: 'Complete all business and account details using a valid industry, business type and size.' });
+    const isOther = industryCode === 'other';
+    const validOther = !isOther || (businessDescription.length >= 20 && businessDescription.length <= 600 && Number.isInteger(employees) && employees >= 1 && employees <= 10000 && Number.isInteger(outlets) && outlets >= 1 && outlets <= 1000 && Number.isInteger(monthlyTransactions) && monthlyTransactions >= 0 && monthlyTransactions <= 10000000);
+    const validStandard = isOther || (!!industry && industry.types.includes(businessType) && industry.sizing.includes(businessSize));
+    if (!emailPattern.test(email) || !phone || !ownerName || !businessName || !location || !businessType || !businessSize || !industry || !validStandard || !validOther || typeof password !== 'string' || password.length < 8 || password.length > 128) {
+      return res.status(400).json({ error: 'Complete all business and account details using a valid industry, business type and size. If you select Other, provide a business description and operating scale.' });
     }
     const passwordHash = await hashCredential(password);
     const chosenScale = industry.sizing.indexOf(businessSize);
-    const suggested = recommendPlan(industryCode, chosenScale);
+    const customRecommendation = isOther ? recommendOtherBusiness({ businessDescription, operationType, employees, outlets, monthlyTransactions }) : null;
+    const suggested = customRecommendation
+      ? customRecommendation.plans.find(plan => plan.code === customRecommendation.recommendedPlan)
+      : recommendPlan(industryCode, chosenScale);
     const started = new Date();
     const expires = new Date(started.getTime() + 21 * 24 * 60 * 60 * 1000);
     const businessId = crypto.randomUUID();
@@ -159,14 +208,20 @@ onboardingRouter.post('/v2/trials', rateLimitAuth(8, 60), async (req, res) => {
       await tx.insert(businesses).values({
         id: businessId, name: businessName, phone, email, town: location, address: location, currency: 'KSh',
         activePlan: 'TRIAL', planExpiresAt: expires.toISOString(), industryCode, businessType, businessSize,
-        configuration: { modules: suggested?.modules || [], trial: true, recommendedPlan: suggested?.code || 'STARTER', branches: 1 },
+        configuration: {
+          modules: suggested?.modules || [], trial: true, recommendedPlan: suggested?.code || 'STARTER',
+          recommendedMonthlyKes: customRecommendation ? suggested?.monthlyKes : suggested?.monthlyKes ?? null,
+          branches: outlets,
+          ...(customRecommendation ? { customBusiness: { description: businessDescription, operationType, employees, outlets, monthlyTransactions, detectedNeeds: customRecommendation.detectedNeeds, scaleLabel: customRecommendation.scaleLabel, plans: customRecommendation.plans, pricingNote: customRecommendation.pricingNote } } : {})
+        },
         trialStartedAt: started, trialExpiresAt: expires, subscriptionStatus: 'TRIALING'
       });
       await tx.insert(users).values({ id: crypto.randomUUID(), businessId, email, name: ownerName, role: 'OWNER', passwordHash, phone });
     });
-    res.status(201).json({ created: true, trialDays: 21, trialStartedAt: started.toISOString(), trialExpiresAt: expires.toISOString(), recommendedPlan: suggested?.code || 'STARTER', message: 'Your 21-day free trial is ready. No payment was taken.' });
+    res.status(201).json({ created: true, trialDays: 21, trialStartedAt: started.toISOString(), trialExpiresAt: expires.toISOString(), recommendedPlan: suggested?.code || 'STARTER', recommendedMonthlyKes: suggested?.monthlyKes ?? null, message: 'Your 21-day free trial is ready. No payment was taken.' });
   } catch (error: any) {
     console.error('Trial registration failed', error.message);
     res.status(400).json({ error: error.message || 'Unable to create trial account.' });
   }
 });
+

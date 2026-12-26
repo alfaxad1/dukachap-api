@@ -27,6 +27,7 @@ export const businesses = pgTable('businesses', {
   businessSize: text('business_size'),
   configuration: jsonb('configuration').$type<Record<string, unknown>>().default({}),
   trialStartedAt: timestamp('trial_started_at', { withTimezone: true }),
+  trialEndsAt: text('trial_ends_at'), // legacy trial field retained for existing businesses
   trialExpiresAt: timestamp('trial_expires_at', { withTimezone: true }),
   subscriptionStatus: text('subscription_status').default('LEGACY').notNull(),
   planExpiresAt: text('plan_expires_at').notNull(),
