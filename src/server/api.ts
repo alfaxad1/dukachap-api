@@ -43,6 +43,8 @@ import crypto from "crypto";
 import { adminAuth } from "../lib/firebase-admin.ts";
 import { mpesaPublicRouter, mpesaProtectedRouter } from "./mpesa-routes.ts";
 import { onboardingRouter } from "./onboarding-routes.ts";
+import { increment3Router } from './increment3-routes.ts';
+import { ai } from './gemini.ts';
 
 export const apiRouter = Router();
 
@@ -283,6 +285,63 @@ apiRouter.use(mpesaPublicRouter);
 
 apiRouter.use(requireAuth);
 apiRouter.use(mpesaProtectedRouter);
+apiRouter.use(increment3Router);
+
+// ---------------------------------------------------------------------------
+// Multilingual preferences and on-demand translation
+// ---------------------------------------------------------------------------
+const SUPPORTED_LOCALE_PATTERN = /^[a-z]{2,3}(?:-[A-Z]{2})?$/;
+const translationCache = new Map<string, string[]>();
+
+apiRouter.get("/me/language", async (req: AuthRequest, res: Response) => {
+  const [user] = await db.select({ language: users.preferredLanguage }).from(users).where(eq(users.id, req.user!.userId)).limit(1);
+  res.json({ language: user?.language || 'en' });
+});
+
+apiRouter.put("/me/language", async (req: AuthRequest, res: Response) => {
+  const language = String(req.body?.language || '');
+  if (!SUPPORTED_LOCALE_PATTERN.test(language) || language.length > 12) {
+    return res.status(400).json({ error: 'A valid language code is required.' });
+  }
+  await db.update(users).set({ preferredLanguage: language, updatedAt: new Date() }).where(eq(users.id, req.user!.userId));
+  res.json({ success: true, language });
+});
+
+apiRouter.post("/me/translate", async (req: AuthRequest, res: Response) => {
+  try {
+    const targetLanguage = String(req.body?.targetLanguage || '');
+    const texts = req.body?.texts;
+    if (!SUPPORTED_LOCALE_PATTERN.test(targetLanguage) || targetLanguage.length > 12) {
+      return res.status(400).json({ error: 'A valid target language code is required.' });
+    }
+    if (!Array.isArray(texts) || texts.length < 1 || texts.length > 30 || texts.some((v: unknown) => typeof v !== 'string' || v.length > 2000)) {
+      return res.status(400).json({ error: 'Provide between 1 and 30 text strings, each up to 2,000 characters.' });
+    }
+    if (texts.join('').length > 12000) return res.status(413).json({ error: 'Translation request is too large.' });
+    if (targetLanguage === 'en') return res.json({ translations: texts });
+    const cacheKey = `${targetLanguage}:${JSON.stringify(texts)}`;
+    const cached = translationCache.get(cacheKey);
+    if (cached) return res.json({ translations: cached, cached: true });
+    if (!ai) return res.status(503).json({ error: 'Live translation is not configured. Set GEMINI_API_KEY on the backend.' });
+    let languageName = targetLanguage;
+    try { languageName = new Intl.DisplayNames([targetLanguage], { type: 'language' }).of(targetLanguage) || targetLanguage; } catch { /* use the language code when Intl has no display name */ }
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.8-flash',
+      contents: `Translate each input string into ${languageName} (${targetLanguage}). Preserve meaning, numbers, product codes, placeholders like {{name}}, HTML tags, and JSON array order. Return ONLY a valid JSON array of translated strings. Input: ${JSON.stringify(texts)}`,
+      config: { temperature: 0.1, responseMimeType: 'application/json' },
+    });
+    const parsed = JSON.parse(response.text || '[]');
+    if (!Array.isArray(parsed) || parsed.length !== texts.length || parsed.some((v: unknown) => typeof v !== 'string')) {
+      return res.status(502).json({ error: 'Translation provider returned an invalid response.' });
+    }
+    if (translationCache.size > 500) translationCache.clear();
+    translationCache.set(cacheKey, parsed);
+    res.json({ translations: parsed, cached: false });
+  } catch (err: any) {
+    console.error('[i18n] Translation error:', err);
+    res.status(502).json({ error: 'Translation is temporarily unavailable.' });
+  }
+});
 
 // ---------------------------------------------------------------------------
 // Auth / Session Info & Staff Switching
