@@ -52,6 +52,7 @@ export const users = pgTable('users', {
   passwordHash: text('password_hash'), // For password login
   firebaseUid: text('firebase_uid'), // For Google Sign-In
   phone: text('phone'),
+  preferredLanguage: text('preferred_language').notNull().default('en'),
   isActive: boolean('is_active').default(true).notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
@@ -230,6 +231,22 @@ export const auditLogs = pgTable('audit_logs', {
 ]);
 
 // Relations
+
+// Increment 3: business-owned payment destinations. Secrets are encrypted at rest.
+export const paymentConnections = pgTable('payment_connections', {
+  id: text('id').primaryKey(),
+  businessId: text('business_id').notNull().references(() => businesses.id, { onDelete: 'cascade' }),
+  channel: text('channel').notNull(), // MPESA, POCHI, BANK
+  provider: text('provider').notNull(),
+  displayName: text('display_name').notNull(),
+  destinationEnc: text('destination_enc').notNull(),
+  status: text('status').notNull().default('MANUAL_RECONCILIATION'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+}, (table) => [
+  index('payment_connections_business_idx').on(table.businessId),
+]);
+
 export const businessesRelations = relations(businesses, ({ many }) => ({
   users: many(users),
   products: many(products),
